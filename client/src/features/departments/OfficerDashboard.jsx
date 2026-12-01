@@ -6,6 +6,7 @@ import { usePolling } from '../../hooks/usePolling';
 import ProgressRing from '../../components/ProgressRing';
 import { FormError } from '../auth/AuthShell';
 import { capitalize, formatDate } from '../../utils/complaints';
+import OngoingComplaints from '../complaints/OngoingComplaints';
 
 const loadDepartment = () => api('/departments/mine/complaints').then(res => res.data);
 
@@ -30,8 +31,9 @@ export default function OfficerDashboard() {
         <ProgressRing label="Waiting for notes" value={complaints.length - withNotes} total={complaints.length} />
       </div>}
     </section>
+    <OngoingComplaints title="In progress in your department" empty="No complaints routed to your department are in progress." />
     <section className="panel" aria-labelledby="dept-list">
-      <h2 id="dept-list" className="panel-title">Complaints</h2>
+      <h2 id="dept-list" className="panel-title">All complaints in your department</h2>
       {complaints?.length === 0 && <p className="muted mb-0">No approved complaints have been routed to your department yet.</p>}
       {complaints?.length > 0 && <ul className="complaint-list">
         {complaints.map(c => <li key={c.id}>

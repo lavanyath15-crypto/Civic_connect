@@ -4,6 +4,7 @@ const multer = require('multer');
 const { rateLimit } = require('express-rate-limit');
 const complaints = require('./complaints.service');
 const { resolutionFor } = require('../universities/completion.service');
+const { STAGES, ongoingFor } = require('./progress.service');
 const { SEVERITIES } = require('./Complaint.model');
 const { MAX_IMAGE_BYTES } = require('../files/files.service');
 const { authenticate } = require('../../middleware/authenticate');
@@ -40,6 +41,11 @@ router.get('/categories', (_req, res) => {
 
 router.get('/public', async (_req, res) => {
   res.json({ success: true, data: await complaints.listPublic() });
+});
+
+// Ongoing complaints with their current stage, scoped to the signed-in user's role.
+router.get('/ongoing', authenticate, async (req, res) => {
+  res.json({ success: true, data: { stages: STAGES, complaints: await ongoingFor(req.user) } });
 });
 
 router.post('/suggest-category', authenticate, body('text').isString().isLength({ max: 5000 }), validate, (req, res) => {
