@@ -303,6 +303,28 @@ a.public-report:hover { color: var(--ink); transform: translate(-2px, -2px); box
   .wrap-tabs button { flex: none; white-space: nowrap; min-height: 40px; }
 }
 
+/* Ongoing complaints with a stage tracker */
+.ongoing-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.ongoing-item { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; color: var(--ink); text-decoration: none; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; transition: box-shadow .12s ease, transform .12s ease; }
+.ongoing-item:hover { color: var(--ink); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow); }
+.ongoing-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.ongoing-head strong { overflow-wrap: break-word; min-width: 0; }
+.ongoing-now { overflow-wrap: break-word; }
+.tracker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: .5rem 0 .25rem; padding: 0; list-style: none; }
+.tracker-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tracker-step::before { content: ''; position: absolute; top: 9px; right: 50%; width: 100%; height: 4px; background: var(--ring-grey); }
+.tracker-step:first-child::before { display: none; }
+.tracker-step.done::before, .tracker-step.current::before { background: var(--ring-green); }
+.tracker-dot { position: relative; z-index: 1; width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); }
+.tracker-step.done .tracker-dot { background: var(--ring-green); }
+.tracker-step.current .tracker-dot { background: var(--gold); box-shadow: 0 0 0 4px var(--gold-tint); }
+.tracker-label { margin-top: .4rem; font-size: .8rem; line-height: 1.2; color: var(--muted); }
+.tracker-step.current .tracker-label { color: var(--ink); font-weight: 700; }
+@media (max-width: 600px) {
+  .tracker-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ongoing-head { flex-direction: column; gap: .4rem; }
+}
+
 /* Dialogs */
 .civic-dialog { width: min(480px, 92vw); padding: 1.6rem; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; box-shadow: 6px 6px 0 var(--shadow); }
 .civic-dialog::backdrop { background: rgb(0 0 0 / .5); }

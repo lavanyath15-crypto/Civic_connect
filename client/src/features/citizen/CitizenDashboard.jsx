@@ -5,10 +5,9 @@ import { api } from '../../services/api';
 import { usePolling } from '../../hooks/usePolling';
 import ProgressRing from '../../components/ProgressRing';
 import { FormError } from '../auth/AuthShell';
-import { ComplaintList } from '../complaints/MyComplaints';
+import OngoingComplaints from '../complaints/OngoingComplaints';
 
-const loadDashboard = () => Promise.all([api('/analytics/citizen'), api('/complaints/mine')])
-  .then(([summary, mine]) => ({ summary: summary.data, recent: mine.data.slice(0, 4) }));
+const loadDashboard = () => api('/analytics/citizen').then(res => ({ summary: res.data }));
 
 export default function CitizenDashboard() {
   const { user } = useAuth();
@@ -35,12 +34,6 @@ export default function CitizenDashboard() {
         <ProgressRing label="Resolved" value={s.resolved} total={s.total} />
       </div>}
     </section>
-    <section className="panel" aria-labelledby="recent-heading">
-      <div className="panel-head">
-        <h2 id="recent-heading" className="panel-title">Recent activity</h2>
-        {data?.recent.length > 0 && <Link to="/complaints">See all</Link>}
-      </div>
-      {data && (data.recent.length ? <ComplaintList complaints={data.recent} /> : <p className="muted mb-0">You have not reported any problems yet.</p>)}
-    </section>
+    <OngoingComplaints title="Your complaints in progress" empty="None of your complaints are in progress. Resolved, rejected and withdrawn ones are in My complaints." action={<Link to="/complaints">See all</Link>} />
   </div>;
 }

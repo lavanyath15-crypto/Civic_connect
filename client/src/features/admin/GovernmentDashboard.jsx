@@ -5,6 +5,7 @@ import { api } from '../../services/api';
 import { usePolling } from '../../hooks/usePolling';
 import ProgressRing from '../../components/ProgressRing';
 import { FormError } from '../auth/AuthShell';
+import OngoingComplaints from '../complaints/OngoingComplaints';
 
 const loadSummary = () => api('/analytics/admin').then(res => res.data);
 
@@ -40,5 +41,6 @@ export default function GovernmentDashboard() {
         <ProgressRing label="Resolved" value={s.resolved} total={s.total} />
       </div>}
     </section>
+    <OngoingComplaints />
   </div>;
 }
