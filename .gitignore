@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Local tooling with its own Git history; not part of the app
+skills/
