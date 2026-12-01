@@ -46,10 +46,16 @@ function futureDate(value, message) {
   return date;
 }
 
+// The officer of the department a complaint is routed to (user decision, 1 Dec 2026).
+const isOfficerFor = (complaint, user) => user.role === 'department_officer' && Boolean(complaint.department) && idOf(complaint.department) === String(universityOf(user));
+
+// The Government Admin, or the officer of the complaint's department, opens it to universities.
+// Selecting the winning proposal stays with the Government Admin.
 async function create(admin, { complaintId, requirements, deadline, universityIds }) {
   if (!mongoose.isValidObjectId(complaintId)) throw new AppError(404, 'Complaint not found');
   const complaint = await Complaint.findOne({ _id: complaintId, deletedAt: null, status: 'approved' });
   if (!complaint) throw new AppError(400, 'Only approved complaints can be opened to universities');
+  if (admin.role !== 'government_admin' && !isOfficerFor(complaint, admin)) throw new AppError(403, 'Only the officer of the assigned department can do this');
   const due = futureDate(deadline, 'Choose a proposal deadline in the future');
   const universities = await universitiesFrom(universityIds);
   const now = new Date();
@@ -122,4 +128,14 @@ async function findForUniversity(id, user) {
   return challenge;
 }
 
-module.exports = { activeSelection, challengeView, create, findChallenge, invite, extendDeadline, listForAdmin, listForUniversity, findForUniversity };
+// The challenge for one complaint, for the Government Admin or that complaint's department officer.
+async function listForComplaint(user, complaintId) {
+  if (!mongoose.isValidObjectId(complaintId)) throw new AppError(404, 'Complaint not found');
+  if (user.role !== 'government_admin') {
+    const complaint = await Complaint.findOne({ _id: complaintId, deletedAt: null, status: { $in: ['approved', 'resolved'] } });
+    if (!complaint || !isOfficerFor(complaint, user)) throw new AppError(404, 'Complaint not found');
+  }
+  return listForAdmin({ complaintId });
+}
+
+module.exports = { activeSelection, challengeView, create, findChallenge, invite, extendDeadline, listForAdmin, listForComplaint, listForUniversity, findForUniversity };

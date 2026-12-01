@@ -35,16 +35,26 @@ router.get('/admin/challenges', admin, async (req, res) => {
   res.json({ success: true, data: await challenges.listForAdmin({ complaintId: req.query.complaint }) });
 });
 
-router.post('/admin/challenges', admin,
+const createRules = [
   body('complaintId').isString(),
   body('requirements').isString().trim().isLength({ min: 3, max: 2000 }).withMessage('Requirements must be 3–2000 characters'),
   body('deadline').isISO8601().withMessage('Choose a valid deadline'),
   body('universityIds').isArray({ min: 1 }).withMessage('Choose at least one university'),
-  validate,
-  async (req, res) => {
-    const challenge = await challenges.create(req.user, req.body);
-    res.status(201).json({ success: true, data: { id: challenge.id } });
-  });
+  validate
+];
+async function createChallenge(req, res) {
+  const challenge = await challenges.create(req.user, req.body);
+  res.status(201).json({ success: true, data: { id: challenge.id } });
+}
+
+router.post('/admin/challenges', admin, createRules, createChallenge);
+
+// Government Admin, or the officer of the complaint's department: open a complaint to universities and see that invitation round.
+const adminOrOfficer = [authenticate, authorize('government_admin', 'department_officer')];
+router.post('/challenges', adminOrOfficer, createRules, createChallenge);
+router.get('/challenges', adminOrOfficer, async (req, res) => {
+  res.json({ success: true, data: await challenges.listForComplaint(req.user, req.query.complaint) });
+});
 
 router.get('/admin/challenges/:id', admin, adminChallenge);
 

@@ -181,7 +181,7 @@ export default function ComplaintDetails() {
         </div>
       </div>
     </section>}
-    {isAdmin && ['approved', 'resolved'].includes(c.status) && <ChallengePanel complaint={c} />}
+    {(isAdmin || c.isOfficer) && ['approved', 'resolved'].includes(c.status) && <ChallengePanel complaint={c} isAdmin={isAdmin} />}
     {c.canReadNotes && <DepartmentNotes key={c.department?.id || 'none'} complaint={c} />}
     <section className="panel">
       <h2 className="panel-title">Photos</h2>
