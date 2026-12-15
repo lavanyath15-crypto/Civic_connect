@@ -17,5 +17,3 @@ The site deploys on Vercel from this repository's `main` branch; every push rede
 - Environment variables (set in the Vercel project, never committed): `MONGODB_URI` and `JWT_SECRET`. `DNS_SERVERS` is only for local development.
 - Atlas must allow connections from anywhere (`0.0.0.0/0`), because Vercel's IP addresses change.
 - Vercel limits each request to 4.5 MB, so the browser shrinks photos (longest side 1600 px, JPEG) before uploading them.
-
-See [handoff.md](handoff.md) for progress.
